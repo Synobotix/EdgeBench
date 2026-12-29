@@ -1,0 +1,55 @@
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: check-yaml
+      - id: check-json
+      - id: check-added-large-files
+        args: ["--maxkb=5000"]
+      - id: check-merge-conflict
+      - id: mixed-line-ending
+
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.17.8
+    hooks:
+      - id: ruff
+        # Lint rules live in pyproject.toml ([tool.ruff.lint]).
+        args: [--fix]
+      - id: ruff-format
+
+  - repo: local
+    hooks:
+      - id: run-tests
+        name: Run tests
+        entry: bash -c 'if find tests -type f -name "test_*.py" -print -quit 2>/dev/null | grep -q .; then poetry run pytest; else echo "No tests found. Skipping."; fi'
+        language: system
+        pass_filenames: false
+        always_run: true
+
+  - repo: local
+    hooks:
+      - id: gitmoji-hook
+        name: Sélecteur Gitmoji
+        entry: bash -c 'exec </dev/tty >/dev/tty 2>&1 && gitmoji --hook "$1"' --
+        language: node
+        language_version: "22.14.0"
+        stages: [prepare-commit-msg]
+        additional_dependencies: ["gitmoji-cli"]
+
+  - repo: https://github.com/alessandrojcm/commitlint-pre-commit-hook
+    rev: v9.27.0
+    hooks:
+      - id: commitlint
+        stages: [commit-msg]
+        language_version: 22.12.0
+        additional_dependencies:
+          - '@commitlint/config-conventional'
+          - 'commitlint-config-gitmoji'
+
+  - repo: https://github.com/codespell-project/codespell
+    rev: v2.4.3
+    hooks:
+      - id: codespell
+        args: ["--ignore-words-list=ros,rviz,gazebo,urdf,xacro"]
